@@ -20,6 +20,17 @@
 - run the installer script ```bash <(curl -sL https://raw.githubusercontent.com/JoyJab-Games/Project-JoyBoxOS/main/bootstrap.sh)```
 - profit
 
+### Offline installer ISO (recommended)
+
+Build a self-installing ISO with the full system baked in. Installing needs no network and doesn't fetch anything:
+
+```bash
+nix build .#installer-iso            # or .#installer-<machine-config>
+sudo dd if=result/iso/*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+Boot the stick. The installer starts on its own on tty1, asks you to type `yes`, wipes the target disk, installs, and reboots. Run `joybox-install` again from any TTY to retry, or use `joybox-install --yes` to skip the prompt.
+
 ## Configuration
 If you are setting up an unsupported PC follow these steps:
 

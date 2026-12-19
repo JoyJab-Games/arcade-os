@@ -41,5 +41,26 @@
     nixosConfigurations = {
       "geekom-a6-arcade-boot" = mkMachine "geekom-a6-arcade-boot" "geekom-a6" "arcade-boot";
     };
+
+    # Offline self-installing ISO per machine (see installer/iso.nix).
+    # nix build .#installer-iso   (or .#installer-<machine>)
+    packages.x86_64-linux =
+      let
+        mkInstaller = name: (nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            (import ./installer/iso.nix {
+              inherit name;
+              target = self.nixosConfigurations.${name};
+              flakeSource = self.outPath;
+            })
+          ];
+        }).config.system.build.isoImage;
+        installers = nixpkgs.lib.mapAttrs' (name: _:
+          nixpkgs.lib.nameValuePair "installer-${name}" (mkInstaller name)
+        ) self.nixosConfigurations;
+      in installers // {
+        installer-iso = installers."installer-geekom-a6-arcade-boot";
+      };
   };
 }
