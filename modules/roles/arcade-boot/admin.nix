@@ -15,6 +15,13 @@
   services.openssh.settings.KbdInteractiveAuthentication = false;
 
   services.tailscale.enable = true;
+  # Keep tailscaled's state file unencrypted. Tailscale >= 1.86 seals it
+  # with the TPM by default; after an unclean reset on 2026-12-08 the TPM
+  # went into dictionary-attack lockout, tailscaled crash-looped on
+  # "tpm2.Unseal: TPM_RC_LOCKOUT" for ~17 min and the cabinet was
+  # unreachable. Remote access must not depend on the TPM. (tailscaled
+  # migrates an existing TPM-sealed file to plaintext on first start.)
+  services.tailscale.extraDaemonFlags = [ "--encrypt-state=false" ];
 
   # `arcade install`/`update`/`release` run as whichever user invokes
   # them, and arcade-launcher-corpo's own launch code chmod's a game's
